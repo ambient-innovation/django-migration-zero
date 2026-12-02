@@ -37,23 +37,45 @@ jobs:
         run: uv run python manage.py makemigrations --check --dry-run
 
   tests:
-    name: Python ${{ matrix.python-version }}, django ${{ matrix.django-version }}
+    name: Python ${{ matrix.python-version }}, ${{ matrix.label }}
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15', ]
-        django-version: ['52', '60', '61', ]
-
-        # Exclude Python/Django combinations that are not supported upstream.
-        exclude:
-          - python-version: '3.15'
-            django-version: 52
+        # Every supported Python/Django combination, plus the additional test combinations
+        include:
           - python-version: '3.11'
-            django-version: 60
+            toxenv: django52
+            label: 'django 52'
+          - python-version: '3.12'
+            toxenv: django52
+            label: 'django 52'
+          - python-version: '3.13'
+            toxenv: django52
+            label: 'django 52'
+          - python-version: '3.14'
+            toxenv: django52
+            label: 'django 52'
+          - python-version: '3.12'
+            toxenv: django60
+            label: 'django 60'
+          - python-version: '3.13'
+            toxenv: django60
+            label: 'django 60'
+          - python-version: '3.14'
+            toxenv: django60
+            label: 'django 60'
+          - python-version: '3.12'
+            toxenv: django61
+            label: 'django 61'
+          - python-version: '3.13'
+            toxenv: django61
+            label: 'django 61'
+          - python-version: '3.14'
+            toxenv: django61
+            label: 'django 61'
           - python-version: '3.15'
-            django-version: 60
-          - python-version: '3.11'
-            django-version: 61
+            toxenv: django61
+            label: 'django 61'
 
     steps:
       - uses: actions/checkout@v7
@@ -64,17 +86,18 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.3.3
         with:
-          cache-suffix: ${{ github.ref_type }}
+          # Matrix jobs that share a Python version need their own cache key, otherwise they race to save the same one
+          cache-suffix: ${{ github.ref_type }}-${{ matrix.toxenv }}
       - name: Install tox
         run: uv pip install --system tox tox-uv
       - name: Run Tests
         env:
-          TOXENV: django${{ matrix.django-version }}
+          TOXENV: ${{ matrix.toxenv }}
         run: tox
       - name: Upload coverage data
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-data-${{ matrix.python-version }}-${{ matrix.django-version }}
+          name: coverage-data-${{ matrix.python-version }}-${{ matrix.toxenv }}
           path: '${{ github.workspace }}/.coverage'
           include-hidden-files: true
           if-no-files-found: error
