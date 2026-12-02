@@ -1,5 +1,6 @@
 [build-system]
-requires = ["hatchling"]
+# hatchling 1.27 is the first release that supports the PEP 639 license metadata below
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -16,7 +17,6 @@ classifiers = [
     "Framework :: Django :: 6.0",
     "Framework :: Django :: 6.1",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Natural Language :: English",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
@@ -30,7 +30,8 @@ classifiers = [
 ]
 dynamic = ["version"]
 description = "Holistic implementation of 'migration zero' pattern for Django covering local changes and in-production database adjustments."
-license = {"file" = "LICENSE.md"}
+license = "MIT"
+license-files = ["LICENSE.md"]
 requires-python = ">=3.11"
 dependencies = [
     'Django>=5.2',
@@ -215,13 +216,28 @@ commands = [
 ]
 
 [tool.tox.env.django52]
-commands_pre = [["uv", "pip", "install", "Django==5.2.*"]]
+# Installing the pinned versions together with the dependencies lets the resolver fit every dependency to them,
+# and "uv pip check" stops the run if the environment is still inconsistent
+commands_pre = [
+    ["uv", "pip", "install", "Django==5.2.*", "Django>=5.2"],
+    ["uv", "pip", "check"],
+]
 
 [tool.tox.env.django60]
-commands_pre = [["uv", "pip", "install", "Django==6.0.*"]]
+# Installing the pinned versions together with the dependencies lets the resolver fit every dependency to them,
+# and "uv pip check" stops the run if the environment is still inconsistent
+commands_pre = [
+    ["uv", "pip", "install", "Django==6.0.*", "Django>=5.2"],
+    ["uv", "pip", "check"],
+]
 
 [tool.tox.env.django61]
-commands_pre = [["uv", "pip", "install", "Django==6.1.*"]]
+# Installing the pinned versions together with the dependencies lets the resolver fit every dependency to them,
+# and "uv pip check" stops the run if the environment is still inconsistent
+commands_pre = [
+    ["uv", "pip", "install", "Django==6.1.*", "Django>=5.2"],
+    ["uv", "pip", "check"],
+]
 
 [tool.tox.gh_actions.python]
 "3.11" = "py311"
